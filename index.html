@@ -136,7 +136,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 16px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     .badge-ano {
@@ -242,20 +242,52 @@
       transform: translateY(-1px);
     }
 
+    /* Navegação por Abas */
+    .abas {
+      display: flex;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: var(--sombra);
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    .aba {
+      flex: 1 1 0;
+      min-width: max-content;
+      padding: 10px 16px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--subtexto);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .aba:hover {
+      background: var(--fundo);
+      color: var(--texto);
+    }
+
+    .aba[aria-selected="true"] {
+      background: var(--primaria);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    }
+
     /* Cards de Resumo (KPIs) */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 12px;
       margin-bottom: 20px;
-    }
-
-    @media (max-width: 1024px) {
-      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-
-    @media (max-width: 600px) {
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
     .kpi-card {
@@ -277,7 +309,7 @@
     }
 
     .kpi-card strong {
-      font-size: 1.4rem;
+      font-size: 1.35rem;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
@@ -317,17 +349,25 @@
     /* Filtros */
     .filtros-grid {
       display: grid;
-      grid-template-columns: 2fr 1.1fr 1fr 0.9fr 1.2fr auto;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 12px;
       align-items: end;
     }
 
-    @media (max-width: 1080px) {
-      .filtros-grid { grid-template-columns: repeat(3, 1fr); }
+    .filtros-grid .busca {
+      grid-column: 1 / -1;
     }
 
-    @media (max-width: 640px) {
-      .filtros-grid { grid-template-columns: 1fr; }
+    @media (min-width: 900px) {
+      .filtros-grid {
+        grid-template-columns: 2fr repeat(4, 1fr) auto;
+      }
+      .filtros-grid .busca {
+        grid-column: auto;
+      }
+      .filtros-grid--sec {
+        grid-template-columns: 2fr repeat(2, 1fr) auto;
+      }
     }
 
     .field label {
@@ -366,13 +406,13 @@
       margin-bottom: 14px;
     }
 
-    #resumo {
+    .resumo {
       margin: 0;
       font-size: 0.85rem;
       color: var(--subtexto);
     }
 
-    #resumo b {
+    .resumo b {
       color: var(--texto);
       font-weight: 600;
     }
@@ -481,6 +521,12 @@
       white-space: nowrap;
     }
 
+    td.sal.var {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--subtexto);
+    }
+
     td small, .mut {
       color: var(--subtexto);
       font-weight: 400;
@@ -570,6 +616,10 @@
       box-shadow: var(--sombra-modal);
     }
 
+    #hist {
+      width: min(700px, calc(100vw - 24px));
+    }
+
     dialog::backdrop {
       background: rgba(15, 23, 42, 0.65);
       backdrop-filter: blur(3px);
@@ -633,6 +683,7 @@
     table.matriz { min-width: 920px; }
     table.mini { max-width: 600px; }
     table.evo { max-width: 480px; }
+    #hist-tab { max-width: none; }
 
     .det-corpo th, .det-corpo td {
       padding: 8px 10px;
@@ -694,7 +745,7 @@
 
     @media print {
       body { background: #ffffff !important; color: #000000 !important; padding: 0; }
-      .controles-topo, .card-filtros { display: none !important; }
+      .controles-topo, .abas, .card-filtros { display: none !important; }
       .card, .kpi-card, header { box-shadow: none; border: 1px solid #cbd5e1; }
       .table-scroll { border: none; }
     }
@@ -726,89 +777,100 @@
       </div>
     </header>
 
-    <!-- CARDS DE RESUMO (KPIs) -->
-    <div class="kpi-grid" id="stats"></div>
+    <nav class="abas" role="tablist" aria-label="Tabelas de consulta">
+      <button type="button" role="tab" class="aba" id="aba-ocup" aria-controls="painel-ocup" aria-selected="true">Tabela Ocupacional</button>
+      <button type="button" role="tab" class="aba" id="aba-com" aria-controls="painel-com" aria-selected="false" tabindex="-1">Comissionados</button>
+      <button type="button" role="tab" class="aba" id="aba-fg" aria-controls="painel-fg" aria-selected="false" tabindex="-1">Funções Gratificadas</button>
+    </nav>
 
-    <!-- BARRA DE FILTROS -->
-    <section class="card card-filtros" aria-label="Filtros de pesquisa">
-      <h2>Filtros de Consulta</h2>
-      <div class="filtros-grid">
-        <div class="field">
-          <label for="busca">Buscar por Cargo</label>
-          <input
-            type="search"
-            id="busca"
-            placeholder="Ex.: Contador, Controlador Interno, Professor..."
-            autocomplete="off"
-          />
+    <div id="painel-ocup" role="tabpanel" aria-labelledby="aba-ocup">
+      <!-- CARDS DE RESUMO (KPIs) -->
+      <div class="kpi-grid" id="stats"></div>
+
+      <!-- BARRA DE FILTROS -->
+      <section class="card card-filtros" aria-label="Filtros de pesquisa">
+        <h2>Filtros de Consulta</h2>
+        <div class="filtros-grid">
+          <div class="field busca">
+            <label for="busca">Buscar por Cargo</label>
+            <input
+              type="search"
+              id="busca"
+              placeholder="Ex.: Contador, Controlador Interno, Professor..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="field">
+            <label for="grupo">Grupo Ocupacional</label>
+            <select id="grupo"></select>
+          </div>
+
+          <div class="field">
+            <label for="horas">Carga Horária</label>
+            <select id="horas"></select>
+          </div>
+
+          <div class="field">
+            <label for="ano">Ano de Referência</label>
+            <select id="ano"></select>
+          </div>
+
+          <div class="field">
+            <label for="classe">Classe / Referência</label>
+            <select id="classe"></select>
+          </div>
+
+          <div>
+            <button type="button" class="btn btn-ghost" style="height: 36px; width: 100%;" id="limpar">Limpar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TABELA PRINCIPAL -->
+      <section class="card">
+        <h2>
+          <span>Relação Unificada de Cargos e Vencimentos</span>
+          <span class="tag-consulta" id="badgeContagem">0 registros</span>
+        </h2>
+
+        <div class="resumo-linha">
+          <p class="resumo" id="resumo" aria-live="polite"></p>
+        </div>
+        <p id="semtab" class="alerta-box" hidden></p>
+
+        <div class="table-scroll">
+          <table class="res">
+            <thead>
+              <tr>
+                <th data-c="nome">Cargo<i></i></th>
+                <th data-c="g" style="width: 220px;">Grupo Ocupacional<i></i></th>
+                <th data-c="h" class="esconde-pq center" style="width: 165px;">Carga Horária<i></i></th>
+                <th data-c="sal" class="sal" id="th-sal" style="width: 185px;">Salário<i></i></th>
+              </tr>
+            </thead>
+            <tbody id="corpo"></tbody>
+          </table>
         </div>
 
-        <div class="field">
-          <label for="grupo">Grupo Ocupacional</label>
-          <select id="grupo"></select>
+        <div id="vazio" class="empty-state" hidden>
+          Nenhum cargo encontrado para os filtros selecionados.
         </div>
+      </section>
 
-        <div class="field">
-          <label for="horas">Carga Horária</label>
-          <select id="horas"></select>
-        </div>
+      <p class="nota-rodape">
+        O salário exibido corresponde ao vencimento-base do <b>grupo ocupacional</b> e da <b>carga horária</b> do cargo, no <b>ano</b> e na <b>classe/referência</b> selecionados. Os adicionais por titularidade/escolaridade (15%, 25%, 35%…) são exibidos ao clicar sobre o cargo.
+        O símbolo <span class="aviso">⚠</span> indica valor fora da ordem estritamente crescente na planilha original, recomendando conferência com a lei/fonte oficial.
+        Na <b>Educação</b> (Professor Municipal) a tabela contempla apenas as classes A a H (sem referências 0 a 10): ao selecionar C5, aplica-se a classe C.<br />
+        Fonte: Tabela Cargo × Grupo Ocupacional e Tabela Ocupacional — Prefeitura Municipal de Tangará da Serra/MT.
+      </p>
+    </div>
 
-        <div class="field">
-          <label for="ano">Ano de Referência</label>
-          <select id="ano"></select>
-        </div>
-
-        <div class="field">
-          <label for="classe">Classe / Referência</label>
-          <select id="classe"></select>
-        </div>
-
-        <div>
-          <button type="button" class="btn btn-ghost" style="height: 36px; width: 100%;" id="limpar">Limpar</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- TABELA PRINCIPAL -->
-    <section class="card">
-      <h2>
-        <span>Relação Unificada de Cargos e Vencimentos</span>
-        <span class="tag-consulta" id="badgeContagem">0 registros</span>
-      </h2>
-
-      <div class="resumo-linha">
-        <p id="resumo" aria-live="polite"></p>
-      </div>
-      <p id="semtab" class="alerta-box" hidden></p>
-
-      <div class="table-scroll">
-        <table class="res">
-          <thead>
-            <tr>
-              <th data-c="nome">Cargo<i></i></th>
-              <th data-c="g" style="width: 220px;">Grupo Ocupacional<i></i></th>
-              <th data-c="h" class="esconde-pq center" style="width: 165px;">Carga Horária<i></i></th>
-              <th data-c="sal" class="sal" id="th-sal" style="width: 185px;">Salário<i></i></th>
-            </tr>
-          </thead>
-          <tbody id="corpo"></tbody>
-        </table>
-      </div>
-
-      <div id="vazio" class="empty-state" hidden>
-        Nenhum cargo encontrado para os filtros selecionados.
-      </div>
-    </section>
-
-    <p class="nota-rodape">
-      O salário exibido corresponde ao vencimento-base do <b>grupo ocupacional</b> e da <b>carga horária</b> do cargo, no <b>ano</b> e na <b>classe/referência</b> selecionados. Os adicionais por titularidade/escolaridade (15%, 25%, 35%…) são exibidos ao clicar sobre o cargo.
-      O símbolo <span class="aviso">⚠</span> indica valor fora da ordem estritamente crescente na planilha original, recomendando conferência com a fonte oficial.
-      Na <b>Educação</b> (Professor Municipal) a tabela contempla apenas as classes A a H (sem referências 0 a 10): ao selecionar C5, aplica-se a classe C.<br />
-      Fonte: Tabela Cargo × Grupo Ocupacional e Tabela Ocupacional — Prefeitura Municipal de Tangará da Serra/MT.
-    </p>
+    <div id="painel-com" role="tabpanel" aria-labelledby="aba-com" hidden></div>
+    <div id="painel-fg" role="tabpanel" aria-labelledby="aba-fg" hidden></div>
   </div>
 
-  <!-- MODAL DE DETALHES -->
+  <!-- MODAL DE DETALHES (TABELA OCUPACIONAL) -->
   <dialog id="det" aria-labelledby="det-titulo">
     <div class="det-topo">
       <div>
@@ -832,6 +894,23 @@
 
       <h3>Demais cargos vinculados a esta tabela</h3>
       <div class="irmaos-tags" id="irmaos"></div>
+    </div>
+  </dialog>
+
+  <!-- MODAL DE HISTÓRICO POR LEI (COMISSIONADOS E FGs) -->
+  <dialog id="hist" aria-labelledby="hist-titulo">
+    <div class="det-topo">
+      <div>
+        <h2 id="hist-titulo"></h2>
+        <p id="hist-sub"></p>
+      </div>
+      <button type="button" class="btn btn-ghost" id="hist-fechar">✕ Fechar</button>
+    </div>
+    <div class="det-corpo">
+      <h3>Evolução por lei</h3>
+      <p class="dica">Valor do item em cada lei de reajuste e a variação em relação à lei anterior.</p>
+      <div class="mw"><table class="evo" id="hist-tab"></table></div>
+      <div id="hist-alerta"></div>
     </div>
   </dialog>
 
@@ -945,12 +1024,12 @@
         return (r || a.c.nome.localeCompare(b.c.nome, 'pt')) * ord.d;
       });
 
-      document.querySelectorAll('table.res th').forEach((th) => {
+      document.querySelectorAll('#painel-ocup table.res th').forEach((th) => {
         th.removeAttribute('aria-sort');
         const i = th.querySelector('i');
         if (i) i.textContent = '⇅';
       });
-      const thAtivo = document.querySelector(`th[data-c="${ord.c}"]`);
+      const thAtivo = document.querySelector(`#painel-ocup th[data-c="${ord.c}"]`);
       if (thAtivo) {
         thAtivo.setAttribute('aria-sort', ord.d > 0 ? 'ascending' : 'descending');
         thAtivo.querySelector('i').textContent = ord.d > 0 ? '▲' : '▼';
@@ -1040,15 +1119,18 @@
     ['grupo', 'horas', 'ano', 'classe'].forEach((f) => F[f].addEventListener('change', atualizar));
     F.busca.addEventListener('input', renderizar);
 
-    const resetarFiltros = () => {
+    const resetarOcup = () => {
       F.busca.value = ''; F.grupo.value = ''; F.horas.value = ''; F.classe.value = '0';
       F.ano.value = F.ano.options[0].value; ord = { c: 'nome', d: 1 };
       atualizar();
     };
-    $('limpar').addEventListener('click', resetarFiltros);
-    $('limparTopo').addEventListener('click', resetarFiltros);
+    $('limpar').addEventListener('click', resetarOcup);
+    $('limparTopo').addEventListener('click', () => {
+      resetarOcup();
+      document.querySelectorAll('[data-reset-aba]').forEach((fn) => fn());
+    });
 
-    document.querySelector('table.res thead').addEventListener('click', (ev) => {
+    document.querySelector('#painel-ocup table.res thead').addEventListener('click', (ev) => {
       const th = ev.target.closest('th[data-c]');
       if (!th) return;
       ord = ord.c === th.dataset.c ? { c: ord.c, d: -ord.d } : { c: th.dataset.c, d: 1 };
@@ -1070,6 +1152,229 @@
     $('fechar').addEventListener('click', () => $('det').close());
 
     renderizar();
+  })();
+  </script>
+  <script>
+  (function () {
+    const X = {"com":{"laws":[{"l":4981,"d":"2018-06-15","p":null},{"l":5130,"d":"2019-05-08","p":0.0394},{"l":5352,"d":"2020-08-14","p":0.0401},{"l":5614,"d":"2021-12-10","p":0.0452},{"l":5721,"d":"2022-05-16","p":0.1006},{"l":5956,"d":"2023-03-15","p":0.0579},{"l":6362,"d":"2024-03-01","p":0.0462},{"l":6768,"d":"2025-03-01","p":0.0483},{"l":7240,"d":"2026-03-01","p":0.0426}],"items":[{"n":"Prefeito","s":"Subsídio","v":[23177.36,24090.55,25056.58,26189.14,28823.77,30492.66,31901.42,33442.26,34866.9]},{"n":"Vice Prefeito","s":"Subsídio","v":[8807.41,9154.42,9521.51,9951.88,10953.04,11587.22,12122.55,12708.07,13249.44]},{"n":"Secretários","s":"Subsídio","v":[8807.41,9154.42,9521.51,9951.88,10953.04,11587.22,12122.55,12708.07,13249.44]},{"n":"Secretario Adjunto","s":"DAS-I","v":[0.0,0.0,0.0,0.0,7631.28,8073.13,8446.11,8854.06,9231.24]},{"n":"Ouvidor","s":"DAS-I","v":[6136.35,6378.13,6633.89,6933.74,7631.28,8073.13,8446.1,8854.05,9231.23]},{"n":"Superintendente","s":"DAS-I","v":[6136.35,6378.13,6633.89,6933.74,7631.28,8073.13,8446.1,8854.05,9231.23]},{"n":"Procurador Geral do Município","s":"DAS-I","v":[6136.35,6378.13,6633.89,6933.74,7631.28,8073.13,8446.1,8854.05,9231.23]},{"n":"Diretor de Regulação Médica","s":"DAS-I","v":[6136.35,6378.13,6633.89,6933.74,7631.28,8073.13,8446.1,8854.05,9231.23]},{"n":"Controlador Geral do Municipal","s":"DAS-I","v":[6136.35,6378.13,6633.89,6933.74,7631.28,8073.13,8446.1,8854.05,9231.23]},{"n":"Contador Revisor","s":"DAS-II","v":[4274.84,4443.27,4621.44,4830.33,5316.26,5624.08,5883.91,6168.1,6430.86]},{"n":"Assessor","s":"DAS-II","v":[4274.84,4443.27,4621.44,4830.33,5316.26,5624.08,5883.91,6168.1,6430.86]},{"n":"Diretor de Escola","s":"DAS-II-A","v":[4274.84,4443.27,4621.44,4830.33,5316.26,5624.08,5883.91,7272.24,7582.03]},{"n":"Coordenador Pedagógico","s":"DAS-II-A","v":[4274.84,4443.27,4621.44,4830.33,5316.26,5624.08,5883.91,7272.24,7582.03]},{"n":"Chefe de Departamento","s":"DAÍ-I","v":[3506.73,3644.9,3791.06,3962.41,4361.03,4613.54,4826.68,5059.81,5275.36]},{"n":"Conselheiro Tutelar","s":"DAÍ-II","v":[2658.05,2762.77,2873.56,3003.45,3305.59,3496.99,3658.55,3835.25,5335.6]},{"n":"Conselheiro Tutelar Suplente","s":"DAÍ-II","v":[2658.05,2762.77,2873.56,3003.45,3305.59,3496.99,3658.55,3835.25,3998.64]},{"n":"Coordenador","s":"DAÍ-II","v":[2658.05,2762.77,2873.56,3003.45,3305.59,3496.99,3658.55,3835.25,3998.64]},{"n":"Encarregado de Serviços I","s":"DAÍ-III","v":[1861.5,1934.85,2012.43,2103.4,2315.0,2449.04,2562.18,2685.94,2800.36]},{"n":"Encarregado de Eletricista","s":"DAÍ-III","v":[1861.5,1934.85,2012.43,2103.4,2315.0,2449.04,2562.18,2685.94,2800.36]},{"n":"Encarregado de Serviços II","s":"DAÍ-V","v":[1438.6,1495.28,1555.24,1625.54,1789.07,1892.65,1980.09,2075.73,2164.16]},{"n":"Secretario Escolar","s":"DAÍ-VIII","v":[1468.35,1526.2,1587.4,1659.15,1826.06,1931.79,2021.04,2118.65,2208.91]}]},"fg":{"laws":[{"l":5130,"d":"2019-05-08","p":0.0394},{"l":5352,"d":"2020-08-14","p":0.0401},{"l":5614,"d":"2022-01-01","p":0.0452},{"l":5721,"d":"2022-05-01","p":0.1006},{"l":5956,"d":"2023-03-01","p":0.0579},{"l":6362,"d":"2024-03-01","p":0.0462},{"l":6768,"d":"2025-03-01","p":0.0483},{"l":7240,"d":"2026-03-01","p":0.0426}],"items":[{"n":"Adicional de Responsabilidade APLIC","s":"Ad. Resp. APLIC","v":[728.05,728.05,760.96,837.51,886.0,926.94,971.71,1013.1],"sa":["","Ad. Resp. APLIC","Ad. Resp. APLIC","Ad. Resp. APLIC","Ad. Resp. APLIC","Ad. Resp. APLIC","Ad. Resp. APLIC","Ad. Resp. APLIC"]},{"n":"Adicional de Resp-Presidente COMIRF","s":"Ad. Resp. Pres. COMIRF","v":[null,1300.0,1358.76,1495.45,1582.04,1655.13,1735.07,1808.98]},{"n":"Adicional de Responsabilidade Membro COMIRF","s":"Ad. Resp. Membro COMIRF","v":[null,500.0,522.6,575.17,608.48,636.59,667.33,695.76]},{"n":"Adicional de Gestora da Sindicância","s":"Ad. Gest. Sindicância","v":[1868.23,1868.23,1952.67,2149.11,2273.55,2378.58,2493.47,2599.69],"sa":["","Ad. Gest. Sindicância","Ad. Gest. Sindicância","Ad. Gest. Sindicância","Ad. Gest. Sindicância","Ad. Gest. Sindicância","Ad. Gest. Sindicância","Ad. Gest. Sindicância"]},{"n":"Adicional de Responsabilidade Membro Sindicância","s":"Ad. Resp. Membro Sindicância","v":[1494.56,1494.56,1562.11,1719.26,1818.81,1902.84,1994.74,2079.72],"sa":["","Ad. Resp. Membro Sindicância","Ad. Resp. Membro Sindicância","Ad. Resp. Membro Sindicância","Ad. Resp. Membro Sindicância","Ad. Resp. Membro Sindicância","Ad. Resp. Membro Sindicância","Ad. Resp. Membro Sindicância"]},{"n":"Adicional de Resp-Presidente Licitação","s":"Ad. Resp. Pres. Licitação","v":[null,1868.23,1952.67,2149.11,2273.55,2378.58,2493.47,2599.69]},{"n":"Adicional de Responsabilidade Membro Licitação","s":"Ad. Resp. Membro Licitação","v":[null,1494.56,1562.11,1719.26,1818.81,1902.84,1994.74,2079.72]},{"n":"Adicional de Responsabilidade Pregoeira","s":"Ad. Resp. Pregoeira","v":[1868.23,1868.23,1952.67,2149.11,2273.55,2378.58,2493.47,2599.69],"sa":["","Ad. Resp. Pregoeira","Ad. Resp. Pregoeira","Ad. Resp. Pregoeira","Ad. Resp. Pregoeira","Ad. Resp. Pregoeira","Ad. Resp. Pregoeira","Ad. Resp. Pregoeira"]},{"n":"Adicional de Translado","s":"Ad. Translado","v":[null,1068.71,1117.02,1229.39,1300.57,1360.66,1426.37,1487.14]},{"n":"Diretor Técnico UMS","s":"D. Tec. Hospitalar","v":[3090.16,3090.16,3229.84,3554.76,3760.58,3934.32,4124.34,4300.04],"sa":["","D. Tec. Hospitalar","D. Tec. Hospitalar","D. Tec. Hospitalar","D. Tec. Hospitalar","D. Tec. Hospitalar","D. Tec. Hospitalar","D. Tec. Hospitalar"]},{"n":"Gratificação Chefe Hospitalar","s":"Grat. Chefe Hospitalar","v":[3090.16,3090.16,3229.84,3554.76,3760.58,3934.32,4124.34,4300.04],"sa":["","Grat. Chefe Hospitalar","Grat. Chefe Hospitalar","Grat. Chefe Hospitalar","Grat. Chefe Hospitalar","Grat. Chefe Hospitalar","Grat. Chefe Hospitalar","Grat. Chefe Hospitalar"]},{"n":"FG – RT – Atenção Básica","s":"FG. RT- AB","v":[3214.06,3214.06,3359.34,3697.28,3911.36,4092.06,4289.71,4472.45],"sa":["","FG. RT- AB","FG. RT- AB","FG. RT- AB","FG. RT- AB","FG. RT- AB","FG. RT- AB","FG. RT- AB"]},{"n":"FG – RT – Vig. Epidemiológica","s":"FG. RT- Vig Epidemio","v":[3214.06,3214.06,3359.34,3697.28,3911.36,4092.06,4289.71,4472.45],"sa":["","FG. RT- Vig Epidemio","FG. RT- Vig Epidemio","FG. RT- Vig Epidemio","FG. RT- Vig Epidemio","FG. RT- Vig Epidemio","FG. RT- Vig Epidemio","FG. RT- Vig Epidemio"]},{"n":"FG – RTEO Resp. Técnica de Execução Orçamentário","s":"RTEO","v":[2214.1,2214.1,2314.18,2546.98,2694.45,2818.94,2955.09,3080.98],"sa":["","RTEO","RTEO","RTEO","RTEO","RTEO","RTEO","RTEO"]},{"n":"FG-FCAT- Ad de Resp. de Assessoramento Técnico","s":"FCAT","v":[632.58,632.58,661.17,727.69,769.82,805.39,844.29,880.25],"sa":["","FCAT","FCAT","FCAT","FCAT","FCAT","FCAT","FCAT"]},{"n":"FG-FCT – Ad. de Resp. de Coordenação Técnica","s":"FCT","v":[1357.73,1357.73,1419.1,1561.86,1652.29,1728.63,1812.12,1889.32],"sa":["","FCO","FCO","FCO","FCO","FCT","FCT","FCT"]},{"n":"FG Coord.– SEMEC","s":"FG – VI SEMEC","v":[908.7,908.7,949.77,1045.32,1105.84,1156.93,1212.81,1264.48]},{"n":"Adicional de Responsabilidade Técnica de Compras do SUAS","s":"ARTC-SUAS","v":[null,null,null,null,null,1522.65,1596.19,1664.19]},{"n":"Adicional de Responsabilidade Técnica Operacional","s":"FG-VI","v":[null,null,null,null,null,1156.58,1212.44,1264.09]},{"n":"Adicional de Responsabilidade de Auxílio Técnico","s":"FCAT II","v":[null,null,null,null,null,885.42,928.19,967.73]},{"n":"Responsabilidade Técnica de Gestão","s":"FG-RTG","v":[null,null,null,null,null,2818.94,2955.1,3080.99]},{"n":"Responsabilidade Técnica de Contabilidade","s":"FG-RTC","v":[null,null,null,null,null,2818.94,2955.1,3080.99]},{"n":"Responsabilidade de Coordenação Técnica e Administrativa","s":"FG-RCTA","v":[null,null,null,null,null,1217.45,1276.26,1330.62]},{"n":"Responsabilidade na Manutenção dos Espaços Esportivos","s":"FG-RMEE","v":[null,null,null,null,null,1217.45,1276.26,1330.62]},{"n":"Adicional de Responsabilidade Técnica de Controle Interno","s":"ART-CI","v":[null,null,null,null,null,1728.63,1812.12,1889.32]},{"n":"Adicional de Responsabilidade Técnica de Assessoria de Gabinete","s":"FG-RTA","v":[null,null,null,null,null,1728.63,1812.12,1889.32]},{"n":"Adicional de Responsabilidade Técnica de Assessoria Legislativa","s":"FG-RTL","v":[null,null,null,null,null,1728.63,1812.12,1889.32]},{"n":"Adicional de Responsabilidade Técnica de Gerência Especializada do Serviço de Acolhimento","s":"AD – RTGESA","v":[null,null,null,null,null,1728.63,1812.12,1889.31]},{"n":"Função de Diretor Clínico do Complexo Hospitalar","s":"FG - DCCH","v":[null,null,null,null,null,4092.06,4289.71,4472.45]},{"n":"Função de Diretor de Enfermagem do Complexo Hospitalar","s":"FG - DECH","v":[null,null,null,null,null,4092.06,4289.71,4472.45]},{"n":"Adicional de Responsabilidade Técnica - Topografia","s":"AD - RTT","v":[null,null,null,null,null,1673.92,1754.77,1829.52]},{"n":"Adicional de Responsabilidade Técnica - Usina de CBUQ","s":"AD-RTU","v":[null,null,null,null,null,1673.92,1754.77,1829.52]},{"n":"Adicional de Responsabilidade Técnica - Motorista de Prancha","s":"AD-RTMP","v":[null,null,null,null,null,732.34,767.71,800.42]},{"n":"Adicional de Responsabilidade Técnica - Motorista Munck","s":"AD-RTM","v":[null,null,null,null,null,732.34,767.71,800.42]},{"n":"Adicional de Responsabilidade Técnica - Motorista Melosa","s":"AD-RTMM","v":[null,null,null,null,null,732.34,767.71,800.42]},{"n":"Adicional de Responsabilidade Técnica - Operacional II","s":"AD-RTO II","v":[null,null,null,null,null,732.34,767.71,800.42]},{"n":"Adicional de Responsabilidade Técnica - Sinalização Viária","s":"AD-RTSV","v":[null,null,null,null,null,732.34,767.71,800.42]},{"n":"Gratificação de Fundos","s":"FG FUNDOS","v":[967.17,967.17,1010.89,1112.58,1177.0,1231.38,1290.85,1345.84]},{"n":"Gratificação Nível Médio II","s":"FG III","v":[525.01,525.01,548.74,603.94,638.91,668.43,700.71,730.57]},{"n":"Gratificação Serv. Auxiliar II","s":"FG II","v":[420.01,420.01,438.99,483.16,511.13,534.75,560.57,584.46]},{"n":"Gratificação Serv. Elementar I","s":"FG I","v":[314.94,314.94,329.18,362.29,383.27,400.97,420.34,438.25]},{"n":"Gratificação Nível Superior","s":"FG IV","v":[630.04,630.04,658.52,724.76,766.73,802.15,840.9,876.72]},{"n":"Gratificação Supervisor de Área–ACE","s":"FG Supervisor de Área","v":[420.01,420.01,438.99,483.16,511.13,534.75,560.57,584.46],"sa":["","FG Supervisor de Área","FG Supervisor de Área","FG Supervisor de Área","FG Supervisor de Área","FG Supervisor de Área","FG Supervisor de Área","FG Supervisor de Área"]},{"n":"Média Adicional de Prod. Fiscal","s":"COTA","v":[null,1.12,1.17,1.29,1.36,1.43,1.5,1.56],"u":"cota"}]}};
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+    const dec = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const pct = new Intl.NumberFormat('pt-BR', { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' });
+    const semAcento = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const nLei = (l) => l.toLocaleString('pt-BR');
+    const fData = (d) => d.split('-').reverse().join('/');
+    const NI = '<span class="mut" title="A planilha original traz valor zerado para esta lei.">não informado</span>';
+
+    function dinheiro(it, v) {
+      if (v === null || v === undefined) return '<span class="mut">–</span>';
+      if (v <= 0) return NI;
+      return it.u === 'cota' ? dec.format(v) + ' <small>cota</small>' : brl.format(v);
+    }
+
+    function realce(texto, termo) {
+      const t = esc(texto);
+      if (!termo) return t;
+      return t.replace(new RegExp('(' + esc(termo).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '<mark>$1</mark>');
+    }
+
+    /* ---------- histórico (diálogo) ---------- */
+    function historico(cfg, it, li) {
+      const L = X[cfg.key].laws;
+      const idxs = L.map((_, i) => i).filter((i) => it.v[i] !== null);
+      $('hist-titulo').textContent = it.n;
+      $('hist-sub').textContent = `Símbolo ${it.s || '–'} · ${idxs.length} ${idxs.length === 1 ? 'lei' : 'leis'} na série (Lei ${nLei(L[idxs[0]].l)} a Lei ${nLei(L[idxs[idxs.length - 1]].l)})` + (it.u === 'cota' ? ' · valores em cota (não em R$)' : '');
+      $('hist-tab').innerHTML = '<thead><tr><th>Lei</th><th>Vigência</th>' + (it.sa ? '<th>Símbolo</th>' : '') + `<th>${cfg.colVal}</th><th>Reajuste</th></tr></thead><tbody>` +
+        idxs.map((i, k) => {
+          const v = it.v[i], pv = k ? it.v[idxs[k - 1]] : null;
+          const r = pv > 0 && v > 0 ? pct.format(v / pv - 1) : '–';
+          return `<tr class="${i === li ? 'atual' : ''}"><td>${nLei(L[i].l)}</td><td>${fData(L[i].d)}</td>` +
+            (it.sa ? `<td>${esc(it.sa[i] || '–')}</td>` : '') +
+            `<td>${dinheiro(it, v)}</td><td>${r}</td></tr>`;
+        }).join('') + '</tbody>';
+      $('hist-alerta').innerHTML = idxs.some((i) => it.v[i] <= 0)
+        ? '<p class="alerta-box" style="margin-top:12px;">A planilha original traz valor zerado em algumas leis; elas aparecem como “não informado” e não entram no cálculo de reajuste.</p>' : '';
+      if (!$('hist').open) $('hist').showModal();
+    }
+    $('hist-fechar').addEventListener('click', () => $('hist').close());
+    $('hist').addEventListener('click', (ev) => { if (ev.target === $('hist')) $('hist').close(); });
+
+    /* ---------- construtor das abas de consulta ---------- */
+    function montar(cfg) {
+      const p = cfg.key, D = X[p], L = D.laws, P = $(cfg.painel), ultima = L.length - 1;
+      const sym = (it, li) => (it.sa ? it.sa[li] : it.s) || '';
+
+      P.innerHTML = `
+        <div class="kpi-grid" id="${p}-stats"></div>
+        <section class="card card-filtros" aria-label="Filtros de pesquisa">
+          <h2>Filtros de Consulta</h2>
+          <div class="filtros-grid filtros-grid--sec">
+            <div class="field busca">
+              <label for="${p}-busca">${cfg.rotulo}</label>
+              <input type="search" id="${p}-busca" placeholder="${cfg.placeholder}" autocomplete="off" />
+            </div>
+            <div class="field"><label for="${p}-lei">Lei / vigência</label><select id="${p}-lei"></select></div>
+            ${cfg.filtroSimbolo ? `<div class="field"><label for="${p}-sim">Símbolo</label><select id="${p}-sim"></select></div>` : ''}
+            <div><button type="button" class="btn btn-ghost" style="height: 36px; width: 100%;" id="${p}-limpar">Limpar</button></div>
+          </div>
+        </section>
+        <section class="card">
+          <h2>
+            <span>${cfg.tituloCard}</span>
+            <span class="tag-consulta" id="${p}-badge">0 registros</span>
+          </h2>
+          <div class="resumo-linha"><p class="resumo" id="${p}-resumo" aria-live="polite"></p></div>
+          <div class="table-scroll">
+            <table class="res">
+              <thead><tr>
+                <th data-c="n">${cfg.coluna}<i></i></th>
+                <th data-c="s" class="esconde-pq" style="width: 210px;">Símbolo<i></i></th>
+                <th data-c="v" class="sal" style="width: 170px;">${cfg.colVal}<i></i></th>
+                <th data-c="r" class="sal esconde-pq" style="width: 175px;">Var. vs. lei anterior<i></i></th>
+              </tr></thead>
+              <tbody id="${p}-corpo"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="${p}-vazio" hidden>Nenhum item encontrado com os filtros selecionados.</div>
+        </section>
+        <p class="nota-rodape">${cfg.rodape}</p>`;
+
+      const S = { busca: $(p + '-busca'), lei: $(p + '-lei'), sim: $(p + '-sim') };
+      S.lei.innerHTML = L.map((x, i) => `<option value="${i}">Lei ${nLei(x.l)} · ${fData(x.d)}</option>`).reverse().join('');
+      S.lei.value = String(ultima);
+      if (S.sim) {
+        const simbolos = [...new Set(D.items.flatMap((it) => it.v.map((_, li) => sym(it, li)).filter(Boolean)))].sort((a, b) => a.localeCompare(b, 'pt', { numeric: true }));
+        S.sim.innerHTML = '<option value="">Todos os símbolos</option>' + simbolos.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+      }
+
+      let ord = { c: 'ordem', d: 1 };
+      let visiveis = [];
+
+      function renderizar() {
+        const li = Number(S.lei.value), lei = L[li];
+        const termo = S.busca.value.trim(), q = semAcento(termo);
+        const simSel = S.sim ? S.sim.value : '';
+
+        visiveis = D.items.map((it, i) => {
+          const v = it.v[li], pv = li > 0 ? it.v[li - 1] : null;
+          return { it, i, v, s: sym(it, li), r: pv > 0 && v > 0 ? v / pv - 1 : null };
+        }).filter((x) => x.v !== null && (!q || semAcento(x.it.n + ' ' + x.s).includes(q)) && (!simSel || x.s === simSel));
+
+        const chave = (x) => ({ ordem: x.i, n: x.it.n, s: x.s, v: x.v > 0 ? x.v : null, r: x.r }[ord.c]);
+        visiveis.sort((a, b) => {
+          const va = chave(a), vb = chave(b);
+          if (va === null || vb === null) return va === vb ? 0 : va === null ? 1 : -1;
+          const r = typeof va === 'string' ? va.localeCompare(vb, 'pt', { numeric: true }) : va - vb;
+          return (r || a.i - b.i) * ord.d;
+        });
+
+        P.querySelectorAll('th[data-c]').forEach((th) => { th.removeAttribute('aria-sort'); th.querySelector('i').textContent = '⇅'; });
+        const ativo = P.querySelector(`th[data-c="${ord.c}"]`);
+        if (ativo) { ativo.setAttribute('aria-sort', ord.d > 0 ? 'ascending' : 'descending'); ativo.querySelector('i').textContent = ord.d > 0 ? '▲' : '▼'; }
+
+        $(p + '-stats').innerHTML =
+          `<div class="kpi-card destaque"><span>Itens Exibidos</span><strong>${visiveis.length}</strong></div>` +
+          `<div class="kpi-card"><span>Lei</span><strong>${nLei(lei.l)}</strong></div>` +
+          `<div class="kpi-card"><span>Vigência</span><strong>${fData(lei.d)}</strong></div>` +
+          `<div class="kpi-card"><span>Reajuste da Lei</span><strong>${lei.p !== null ? pct.format(lei.p) : '–'}</strong></div>`;
+        $(p + '-badge').textContent = `${visiveis.length} ${visiveis.length === 1 ? 'registro' : 'registros'}`;
+        $(p + '-resumo').innerHTML = `Exibindo valores da <b>Lei ${nLei(lei.l)}</b>, vigência <b>${fData(lei.d)}</b>` +
+          (lei.p !== null ? ` · reajuste de <b>${pct.format(lei.p)}</b> sobre a lei anterior` : ' · primeira lei da série') +
+          ' (clique no item para ver a evolução por lei).';
+        $(p + '-vazio').hidden = visiveis.length > 0;
+
+        $(p + '-corpo').innerHTML = visiveis.map((x, k) =>
+          `<tr data-k="${k}" tabindex="0">
+            <td><span class="cargo-nome">${realce(x.it.n, termo)}</span><small class="so-pq"><br>${esc(x.s || '–')}</small></td>
+            <td class="esconde-pq">${x.s ? `<span class="calc-val">${realce(x.s, termo)}</span>` : '<span class="mut">–</span>'}</td>
+            <td class="sal">${dinheiro(x.it, x.v)}</td>
+            <td class="sal var esconde-pq">${x.r !== null ? pct.format(x.r) : '–'}</td>
+          </tr>`).join('');
+      }
+
+      S.busca.addEventListener('input', renderizar);
+      [S.lei, S.sim].forEach((el) => el && el.addEventListener('change', renderizar));
+      const limparAba = () => {
+        S.busca.value = ''; S.lei.value = String(ultima); if (S.sim) S.sim.value = '';
+        ord = { c: 'ordem', d: 1 }; renderizar();
+      };
+      $(p + '-limpar').addEventListener('click', limparAba);
+      const resetBtn = document.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.hidden = true;
+      resetBtn.setAttribute('data-reset-aba', p);
+      resetBtn.addEventListener('click', limparAba);
+      document.body.appendChild(resetBtn);
+
+      P.querySelector('thead').addEventListener('click', (ev) => {
+        const th = ev.target.closest('th[data-c]');
+        if (!th) return;
+        ord = ord.c === th.dataset.c ? { c: ord.c, d: -ord.d } : { c: th.dataset.c, d: 1 };
+        renderizar();
+      });
+      const abrir = (ev) => {
+        if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return;
+        const tr = ev.target.closest('tr[data-k]');
+        if (!tr) return;
+        if (ev.type === 'keydown') ev.preventDefault();
+        historico(cfg, visiveis[Number(tr.dataset.k)].it, Number(S.lei.value));
+      };
+      $(p + '-corpo').addEventListener('click', abrir);
+      $(p + '-corpo').addEventListener('keydown', abrir);
+
+      renderizar();
+    }
+
+    const CFG = [
+      {
+        key: 'com', painel: 'painel-com', tituloCard: 'Relação de Cargos Comissionados', colVal: 'Remuneração', coluna: 'Cargo comissionado', rotulo: 'Buscar cargo ou símbolo',
+        placeholder: 'Ex.: Secretário, Assessor, DAS-I...', filtroSimbolo: true,
+        rodape: 'Valores em reais (R$) conforme a planilha <b>Tabela Comissionado</b>. Prefeito, Vice-Prefeito e Secretários são remunerados por <b>subsídio</b>; os demais cargos, por <b>símbolo</b>. O percentual de reajuste de cada lei vem da própria planilha, e a coluna <b>Var. vs. lei anterior</b> é calculada sobre o valor do cargo na lei anterior. Valor zerado na planilha (Secretário Adjunto, nas Leis 4.981 a 5.614) aparece como “não informado”. Clique em um cargo para ver a evolução por lei. Esta tabela é independente da Tabela Ocupacional.<br />Fonte: Tabela Comissionado — Prefeitura Municipal de Tangará da Serra/MT.'
+      },
+      {
+        key: 'fg', painel: 'painel-fg', tituloCard: 'Relação de Funções Gratificadas e Adicionais', colVal: 'Valor', coluna: 'Função / adicional', rotulo: 'Buscar função ou símbolo',
+        placeholder: 'Ex.: Pregoeira, Chefe Hospitalar, FG IV...', filtroSimbolo: false,
+        rodape: 'Valores em reais (R$) conforme a planilha <b>Tabela Função Gratificada</b>. A linha <b>COTA</b> (média adicional de produtividade fiscal) é um coeficiente, e não um valor em R$. Na Lei 5.130 alguns itens estavam sem símbolo na planilha e foram ligados à função equivalente pelo nome, para formar o histórico; a função de coordenação técnica (FCO até a Lei 5.956, FCT a partir da Lei 6.362) é tratada como a mesma série. Clique em uma função para ver a evolução por lei. Esta tabela é independente da Tabela Ocupacional.<br />Fonte: Tabela Função Gratificada — Prefeitura Municipal de Tangará da Serra/MT.'
+      }
+    ];
+    CFG.forEach(montar);
+
+    /* ---------- navegação por abas ---------- */
+    const h1 = document.querySelector('header h1'), hp = document.querySelector('header p');
+    const ABAS = [
+      { aba: $('aba-ocup'), painel: $('painel-ocup'), hash: '', titulo: h1.textContent, sub: hp.textContent, doc: document.title },
+      { aba: $('aba-com'), painel: $('painel-com'), hash: 'comissionados', titulo: 'Cargos Comissionados — Símbolo × Remuneração',
+        sub: 'Subsídios e símbolos dos cargos comissionados, com a evolução por lei de reajuste', doc: 'Comissionados — Tangará da Serra/MT' },
+      { aba: $('aba-fg'), painel: $('painel-fg'), hash: 'funcoes-gratificadas', titulo: 'Funções Gratificadas e Adicionais de Responsabilidade',
+        sub: 'Gratificações e adicionais por lei de reajuste, com a evolução de cada função', doc: 'Funções Gratificadas — Tangará da Serra/MT' }
+    ];
+
+    function ativar(n, foco, gravarHash) {
+      ABAS.forEach((a, i) => {
+        const on = i === n;
+        a.aba.setAttribute('aria-selected', on);
+        a.aba.tabIndex = on ? 0 : -1;
+        a.painel.hidden = !on;
+      });
+      h1.textContent = ABAS[n].titulo; hp.textContent = ABAS[n].sub; document.title = ABAS[n].doc;
+      if (foco) ABAS[n].aba.focus();
+      if (gravarHash) {
+        try { history.replaceState(null, '', ABAS[n].hash ? '#' + ABAS[n].hash : location.pathname + location.search); } catch (e) { /* ignora */ }
+      }
+    }
+    ABAS.forEach((a, i) => a.aba.addEventListener('click', () => ativar(i, false, true)));
+    document.querySelector('.abas').addEventListener('keydown', (ev) => {
+      const atual = ABAS.findIndex((a) => a.aba === document.activeElement);
+      if (atual < 0) return;
+      const prox = { ArrowRight: (atual + 1) % ABAS.length, ArrowLeft: (atual + ABAS.length - 1) % ABAS.length, Home: 0, End: ABAS.length - 1 }[ev.key];
+      if (prox === undefined) return;
+      ev.preventDefault(); ativar(prox, true, true);
+    });
+    const doHash = () => { const i = ABAS.findIndex((a) => a.hash === location.hash.slice(1)); ativar(i < 0 ? 0 : i, false, false); };
+    window.addEventListener('hashchange', doHash);
+    doHash();
   })();
   </script>
 </body>
