@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabela Ocupacional — Prefeitura de Tangará da Serra/MT</title>
+  <meta name="description" content="Cargo, grupo ocupacional, carga horária e salário em uma única tabela." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primaria: #0d9488;
+      --primaria-hover: #0f766e;
+      --primaria-suave: #f0fdfa;
+      --primaria-borda: #99f6e4;
+      --fundo: #f8fafc;
+      --card: #ffffff;
+      --texto: #0f172a;
+      --subtexto: #64748b;
+      --borda: #e2e8f0;
+      --input-bg: #ffffff;
+      --input-borda: #cbd5e1;
+      --pill-bg: #eff6ff;
+      --pill-texto: #1e40af;
+      --sombra: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+      --sombra-modal: 0 20px 25px -5px rgba(15, 23, 42, 0.2);
+
+      --warn-bg: #fffbeb;
+      --warn-borda: #fde68a;
+      --warn-texto: #b45309;
+      --highlight-bg: #fef08a;
+      --highlight-texto: #0f172a;
+    }
+
+    /* Paletas selecionáveis no topo */
+    body[data-accent="azul"] {
+      --primaria: #2563eb;
+      --primaria-hover: #1d4ed8;
+      --primaria-suave: #eff6ff;
+      --primaria-borda: #bfdbfe;
+    }
+
+    body[data-accent="esmeralda"] {
+      --primaria: #059669;
+      --primaria-hover: #047857;
+      --primaria-suave: #ecfdf5;
+      --primaria-borda: #a7f3d0;
+    }
+
+    body[data-accent="indigo"] {
+      --primaria: #4f46e5;
+      --primaria-hover: #4338ca;
+      --primaria-suave: #eef2ff;
+      --primaria-borda: #c7d2fe;
+    }
+
+    /* Tema Escuro */
+    body.dark {
+      --fundo: #0b1120;
+      --card: #111827;
+      --texto: #f1f5f9;
+      --subtexto: #94a3b8;
+      --borda: #1e293b;
+      --input-bg: #1e293b;
+      --input-borda: #334155;
+      --pill-bg: rgba(59, 130, 246, 0.16);
+      --pill-texto: #93c5fd;
+      --primaria-suave: rgba(20, 184, 166, 0.14);
+      --primaria-borda: rgba(20, 184, 166, 0.35);
+      --sombra: 0 4px 20px -2px rgba(0, 0, 0, 0.45);
+      --sombra-modal: 0 20px 25px -5px rgba(0, 0, 0, 0.65);
+
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-borda: rgba(245, 158, 11, 0.35);
+      --warn-texto: #fbbf24;
+      --highlight-bg: #ca8a04;
+      --highlight-texto: #fefce8;
+    }
+
+    body.dark[data-accent="azul"] {
+      --primaria: #3b82f6;
+      --primaria-hover: #60a5fa;
+      --primaria-suave: rgba(59, 130, 246, 0.16);
+      --primaria-borda: rgba(59, 130, 246, 0.35);
+    }
+
+    body.dark[data-accent="esmeralda"] {
+      --primaria: #10b981;
+      --primaria-hover: #34d399;
+      --primaria-suave: rgba(16, 185, 129, 0.16);
+      --primaria-borda: rgba(16, 185, 129, 0.35);
+    }
+
+    body.dark[data-accent="indigo"] {
+      --primaria: #6366f1;
+      --primaria-hover: #818cf8;
+      --primaria-suave: rgba(99, 102, 241, 0.16);
+      --primaria-borda: rgba(99, 102, 241, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--fundo);
+      color: var(--texto);
+      margin: 0;
+      padding: 24px 16px 56px;
+      line-height: 1.45;
+      transition: background 0.2s, color 0.2s;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--primaria);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    /* Cabeçalho */
+    header {
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: 14px;
+      padding: 20px 24px;
+      box-shadow: var(--sombra);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .badge-ano {
+      display: inline-block;
+      background: var(--primaria-suave);
+      color: var(--primaria);
+      border: 1px solid var(--primaria-borda);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.875rem;
+      color: var(--subtexto);
+    }
+
+    .controles-topo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .paleta-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--fundo);
+      border: 1px solid var(--borda);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .paleta-dots span {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--subtexto);
+      margin-right: 2px;
+    }
+
+    .dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s;
+    }
+
+    .dot:hover { transform: scale(1.15); }
+    .dot.active { border-color: var(--texto); transform: scale(1.15); }
+
+    .acoes {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button.btn {
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--borda);
+      color: var(--texto);
+    }
+    .btn-ghost:hover {
+      background: var(--fundo);
+    }
+
+    .btn-primario {
+      background: var(--primaria);
+      color: #ffffff;
+    }
+    .btn-primario:hover {
+      background: var(--primaria-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Cards de Resumo (KPIs) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--sombra);
+    }
+
+    .kpi-card span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--subtexto);
+      margin-bottom: 5px;
+    }
+
+    .kpi-card strong {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-card.destaque {
+      background: linear-gradient(135deg, var(--primaria), var(--primaria-hover));
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .kpi-card.destaque span {
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    /* Cards Principais */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--sombra);
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--texto);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Filtros */
+    .filtros-grid {
+      display: grid;
+      grid-template-columns: 2fr 1.1fr 1fr 0.9fr 1.2fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 1080px) {
+      .filtros-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .filtros-grid { grid-template-columns: 1fr; }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--subtexto);
+      margin-bottom: 5px;
+    }
+
+    input[type="search"], select {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--input-borda);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      background: var(--input-bg);
+      color: var(--texto);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primaria);
+      box-shadow: 0 0 0 3px var(--primaria-suave);
+    }
+
+    /* Alertas e Sub-barras */
+    .resumo-linha {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    #resumo {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--subtexto);
+    }
+
+    #resumo b {
+      color: var(--texto);
+      font-weight: 600;
+    }
+
+    .tag-consulta {
+      display: inline-block;
+      background: var(--primaria-suave);
+      color: var(--primaria);
+      border: 1px solid var(--primaria-borda);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .alerta-box {
+      margin: 0 0 14px;
+      padding: 10px 14px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-borda);
+      border-radius: 10px;
+      color: var(--warn-texto);
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+
+    /* Tabela Principal */
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--borda);
+      border-radius: 10px;
+    }
+
+    table.res {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    table.res th {
+      text-align: left;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: var(--subtexto);
+      background: var(--fundo);
+      padding: 11px 14px;
+      border-bottom: 2px solid var(--borda);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      transition: color 0.15s;
+    }
+
+    table.res th:hover {
+      color: var(--primaria);
+    }
+
+    table.res th i {
+      margin-left: 5px;
+      opacity: 0.55;
+      font-style: normal;
+      font-size: 0.72rem;
+    }
+
+    table.res th[aria-sort] {
+      color: var(--primaria);
+    }
+
+    table.res th[aria-sort] i {
+      opacity: 1;
+    }
+
+    th.sal, td.sal { text-align: right !important; }
+    th.center, td.center { text-align: center !important; }
+
+    table.res td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--borda);
+      vertical-align: middle;
+    }
+
+    table.res tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.res tbody tr[data-k] {
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    table.res tbody tr[data-k]:hover {
+      background: var(--primaria-suave);
+    }
+
+    .cargo-nome {
+      font-weight: 600;
+      color: var(--texto);
+    }
+
+    td.sal {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--texto);
+      white-space: nowrap;
+    }
+
+    td small, .mut {
+      color: var(--subtexto);
+      font-weight: 400;
+      font-size: 0.8rem;
+    }
+
+    .aviso {
+      color: var(--warn-texto);
+      cursor: help;
+      margin-left: 4px;
+    }
+
+    /* Pílulas e Badges de Grupo */
+    .calc-val {
+      display: inline-block;
+      background: var(--pill-bg);
+      color: var(--pill-texto);
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .g-I   { background: #dcfce7; color: #166534; }
+    .g-II  { background: #dbeafe; color: #1e40af; }
+    .g-III { background: #ffedd5; color: #9a3412; }
+    .g-IV  { background: #f3e8ff; color: #6b21a8; }
+    .g-EDU { background: #ccfbf1; color: #115e59; }
+
+    body.dark .g-I   { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    body.dark .g-II  { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+    body.dark .g-III { background: rgba(249, 115, 22, 0.18); color: #fdba74; }
+    body.dark .g-IV  { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; }
+    body.dark .g-EDU { background: rgba(20, 184, 166, 0.18); color: #5eead4; }
+
+    mark {
+      background: var(--highlight-bg);
+      color: var(--highlight-texto);
+      border-radius: 3px;
+      padding: 0 3px;
+    }
+
+    .so-pq { display: none; }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--subtexto);
+      font-size: 0.92rem;
+    }
+
+    .nota-rodape {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--subtexto);
+      line-height: 1.6;
+      margin-top: 8px;
+      padding: 0 12px;
+    }
+
+    @media (max-width: 640px) {
+      .esconde-pq { display: none; }
+      .so-pq { display: inline; }
+      table.res th, table.res td { padding: 10px 10px; }
+      td.sal { font-size: 0.9rem; }
+    }
+
+    /* Modal / Dialog de Detalhes */
+    dialog {
+      width: min(1020px, calc(100vw - 24px));
+      max-height: calc(100vh - 28px);
+      padding: 0;
+      border: 1px solid var(--borda);
+      border-radius: 14px;
+      background: var(--card);
+      color: var(--texto);
+      box-shadow: var(--sombra-modal);
+    }
+
+    dialog::backdrop {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(3px);
+    }
+
+    .det-topo {
+      display: flex;
+      gap: 16px;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 20px 24px 16px;
+      background: var(--fundo);
+      border-bottom: 1px solid var(--borda);
+    }
+
+    .det-topo h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--texto);
+    }
+
+    .det-topo p {
+      margin: 5px 0 0;
+      color: var(--subtexto);
+      font-size: 0.85rem;
+    }
+
+    .det-corpo {
+      padding: 18px 24px 24px;
+      overflow: auto;
+      max-height: calc(100vh - 126px);
+    }
+
+    .det-corpo h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 22px 0 4px;
+      color: var(--texto);
+    }
+
+    .det-corpo h3:first-child { margin-top: 2px; }
+
+    .dica {
+      font-size: 0.82rem;
+      color: var(--subtexto);
+      margin: 0 0 10px;
+    }
+
+    .mw {
+      overflow-x: auto;
+      border: 1px solid var(--borda);
+      border-radius: 10px;
+    }
+
+    table.mini, table.matriz, table.evo {
+      border-collapse: collapse;
+      width: 100%;
+    }
+    table.matriz { min-width: 920px; }
+    table.mini { max-width: 600px; }
+    table.evo { max-width: 480px; }
+
+    .det-corpo th, .det-corpo td {
+      padding: 8px 10px;
+      text-align: right;
+      border-bottom: 1px solid var(--borda);
+      font-size: 0.81rem;
+      white-space: nowrap;
+    }
+
+    .det-corpo th {
+      background: var(--fundo);
+      font-weight: 700;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--subtexto);
+    }
+
+    .det-corpo th:first-child, .det-corpo td:first-child { text-align: left; }
+    .det-corpo tr:last-child td, .det-corpo tr:last-child th { border-bottom: 0; }
+
+    td.cel, tr.esc {
+      cursor: pointer;
+      transition: background-color 0.1s;
+    }
+
+    td.cel:hover, tr.esc:hover {
+      background: var(--primaria-suave);
+    }
+
+    td.sel {
+      background: var(--highlight-bg) !important;
+      color: var(--highlight-texto) !important;
+      font-weight: 700;
+    }
+
+    tr.atual td {
+      font-weight: 700;
+      background: var(--primaria-suave);
+      color: var(--primaria);
+    }
+
+    .irmaos-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .irmao-tag {
+      font-size: 0.78rem;
+      background: var(--fundo);
+      border: 1px solid var(--borda);
+      color: var(--subtexto);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; padding: 0; }
+      .controles-topo, .card-filtros { display: none !important; }
+      .card, .kpi-card, header { box-shadow: none; border: 1px solid #cbd5e1; }
+      .table-scroll { border: none; }
+    }
+  </style>
+</head>
+<body data-accent="teal">
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge-ano">Prefeitura Municipal de Tangará da Serra – MT</span>
+        <h1>Tabela Ocupacional — Cargo × Grupo × Salário</h1>
+        <p>Consulta unificada de vencimentos-base, matriz de progressão, adicionais de escolaridade e série histórica</p>
+      </div>
+
+      <div class="controles-topo">
+        <div class="paleta-dots" title="Escolha a cor do tema">
+          <span>Cor:</span>
+          <button type="button" class="dot active" style="background:#0d9488;" data-cor="teal" aria-label="Verde-azulado"></button>
+          <button type="button" class="dot" style="background:#2563eb;" data-cor="azul" aria-label="Azul"></button>
+          <button type="button" class="dot" style="background:#059669;" data-cor="esmeralda" aria-label="Esmeralda"></button>
+          <button type="button" class="dot" style="background:#4f46e5;" data-cor="indigo" aria-label="Índigo"></button>
+        </div>
+
+        <div class="acoes">
+          <button type="button" class="btn btn-ghost" id="btnTema">Modo Escuro</button>
+          <button type="button" class="btn btn-ghost" id="limparTopo">Limpar Filtros</button>
+          <button type="button" class="btn btn-primario" onclick="window.print()">Imprimir / PDF</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- CARDS DE RESUMO (KPIs) -->
+    <div class="kpi-grid" id="stats"></div>
+
+    <!-- BARRA DE FILTROS -->
+    <section class="card card-filtros" aria-label="Filtros de pesquisa">
+      <h2>Filtros de Consulta</h2>
+      <div class="filtros-grid">
+        <div class="field">
+          <label for="busca">Buscar por Cargo</label>
+          <input
+            type="search"
+            id="busca"
+            placeholder="Ex.: Contador, Controlador Interno, Professor..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="field">
+          <label for="grupo">Grupo Ocupacional</label>
+          <select id="grupo"></select>
+        </div>
+
+        <div class="field">
+          <label for="horas">Carga Horária</label>
+          <select id="horas"></select>
+        </div>
+
+        <div class="field">
+          <label for="ano">Ano de Referência</label>
+          <select id="ano"></select>
+        </div>
+
+        <div class="field">
+          <label for="classe">Classe / Referência</label>
+          <select id="classe"></select>
+        </div>
+
+        <div>
+          <button type="button" class="btn btn-ghost" style="height: 36px; width: 100%;" id="limpar">Limpar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABELA PRINCIPAL -->
+    <section class="card">
+      <h2>
+        <span>Relação Unificada de Cargos e Vencimentos</span>
+        <span class="tag-consulta" id="badgeContagem">0 registros</span>
+      </h2>
+
+      <div class="resumo-linha">
+        <p id="resumo" aria-live="polite"></p>
+      </div>
+      <p id="semtab" class="alerta-box" hidden></p>
+
+      <div class="table-scroll">
+        <table class="res">
+          <thead>
+            <tr>
+              <th data-c="nome">Cargo<i></i></th>
+              <th data-c="g" style="width: 220px;">Grupo Ocupacional<i></i></th>
+              <th data-c="h" class="esconde-pq center" style="width: 165px;">Carga Horária<i></i></th>
+              <th data-c="sal" class="sal" id="th-sal" style="width: 185px;">Salário<i></i></th>
+            </tr>
+          </thead>
+          <tbody id="corpo"></tbody>
+        </table>
+      </div>
+
+      <div id="vazio" class="empty-state" hidden>
+        Nenhum cargo encontrado para os filtros selecionados.
+      </div>
+    </section>
+
+    <p class="nota-rodape">
+      O salário exibido corresponde ao vencimento-base do <b>grupo ocupacional</b> e da <b>carga horária</b> do cargo, no <b>ano</b> e na <b>classe/referência</b> selecionados. Os adicionais por titularidade/escolaridade (15%, 25%, 35%…) são exibidos ao clicar sobre o cargo.
+      O símbolo <span class="aviso">⚠</span> indica valor fora da ordem estritamente crescente na planilha original, recomendando conferência com a fonte oficial.
+      Na <b>Educação</b> (Professor Municipal) a tabela contempla apenas as classes A a H (sem referências 0 a 10): ao selecionar C5, aplica-se a classe C.<br />
+      Fonte: Tabela Cargo × Grupo Ocupacional e Tabela Ocupacional — Prefeitura Municipal de Tangará da Serra/MT.
+    </p>
+  </div>
+
+  <!-- MODAL DE DETALHES -->
+  <dialog id="det" aria-labelledby="det-titulo">
+    <div class="det-topo">
+      <div>
+        <h2 id="det-titulo"></h2>
+        <p id="det-sub"></p>
+      </div>
+      <button type="button" class="btn btn-ghost" id="fechar">✕ Fechar</button>
+    </div>
+    <div class="det-corpo">
+      <h3 id="esc-titulo"></h3>
+      <p class="dica">Adicionais de escolaridade/titulação incidentes sobre a base do grupo. Clique em uma linha para carregar sua matriz salarial.</p>
+      <div class="mw"><table class="mini" id="mini"></table></div>
+
+      <h3 id="mat-titulo"></h3>
+      <p class="dica">Clique em qualquer célula da matriz para destacar a referência e atualizar a série histórica abaixo.</p>
+      <div class="mw"><table class="matriz" id="matriz"></table></div>
+      <div id="det-alerta"></div>
+
+      <h3 id="evo-titulo"></h3>
+      <div class="mw" style="max-width:480px"><table class="evo" id="evo"></table></div>
+
+      <h3>Demais cargos vinculados a esta tabela</h3>
+      <div class="irmaos-tags" id="irmaos"></div>
+    </div>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script>
+  (function () {
+    /* ---------- alternância de tema e paleta ---------- */
+    const body = document.body;
+    const temaSalvo = localStorage.getItem('tema-tabela');
+    const corSalva = localStorage.getItem('cor-tabela');
+    const prefEscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+    if (temaSalvo === 'dark' || (!temaSalvo && prefEscuro)) body.classList.add('dark');
+    if (corSalva) {
+      body.setAttribute('data-accent', corSalva);
+      document.querySelectorAll('.dot').forEach(d => {
+        d.classList.toggle('active', d.dataset.cor === corSalva);
+      });
+    }
+
+    function atualizarBotaoTema() {
+      const escuro = body.classList.contains('dark');
+      document.getElementById('btnTema').textContent = escuro ? 'Modo Claro' : 'Modo Escuro';
+    }
+    atualizarBotaoTema();
+
+    document.getElementById('btnTema').addEventListener('click', () => {
+      body.classList.toggle('dark');
+      localStorage.setItem('tema-tabela', body.classList.contains('dark') ? 'dark' : 'light');
+      atualizarBotaoTema();
+    });
+
+    document.querySelectorAll('.dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        const cor = dot.dataset.cor;
+        body.setAttribute('data-accent', cor);
+        localStorage.setItem('cor-tabela', cor);
+        document.querySelectorAll('.dot').forEach(d => d.classList.remove('active'));
+        dot.classList.add('active');
+      });
+    });
+
+    const { classes, linhas } = DADOS;
+    const ORD_G = ['I', 'II', 'III', 'IV', 'EDU'];
+    const nomeG = (g) => (g === 'EDU' ? 'Educação' : 'Grupo ' + g);
+    const nomeGKpi = (g) => (g === 'EDU' ? 'Educação' : 'Grupo Ocupacional ' + g);
+    const LET = 'ABCDEFGH';
+    const ORD_E = ['MAGISTÉRIO', 'ALFABETIZADO', 'FUNDAMENTAL', 'MÉDIO', 'SUPERIOR', 'ESPECIALIZAÇÃO', 'MESTRADO', 'DOUTORADO', 'PÓS-DOUTORADO'];
+    const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+    const pct = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero' });
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const tit = (s) => s.charAt(0) + s.slice(1).toLowerCase();
+    const F = { busca: $('busca'), grupo: $('grupo'), horas: $('horas'), ano: $('ano'), classe: $('classe') };
+    const AVISO = '<span class="aviso" title="Valor fora da sequência na planilha original. Confira com a fonte oficial.">⚠</span>';
+
+    /* ---------- junção cargo ↔ tabela salarial (grupo + horas + id) ---------- */
+    const tabelas = {};
+    const todas = linhas.concat((DADOS.educ || []).map((l) => ({ ...l, g: 'EDU', i: 0 })));
+    todas.forEach((l) => { (tabelas[`${l.g}|${l.h}|${l.i}`] ??= []).push(l); });
+    const cargos = DADOS.cargos.map((d) => ({ nome: d.c, g: d.g, h: d.h, id: d.id, tab: tabelas[`${d.g}|${d.h}|${d.id}`] || null }));
+
+    const idx = (l, ci) => (l.g === 'EDU' ? LET.indexOf(classes[ci][0]) : ci);
+    const nomeC = (l, ci) => (l.g === 'EDU' ? LET[idx(l, ci)] : classes[ci]);
+    const val = (l, ci) => l.v[idx(l, ci)];
+    const sus = (l, ci) => l.x.includes(idx(l, ci));
+
+    function linhaDe(c) {
+      if (!c.tab) return null;
+      return c.tab.filter((l) => l.a === Number(F.ano.value)).sort((a, b) => ORD_E.indexOf(a.e) - ORD_E.indexOf(b.e))[0] || null;
+    }
+
+    /* ---------- filtros ---------- */
+    function opcoes(sel, itens, primeiro) {
+      sel.innerHTML = (primeiro ? `<option value="">${primeiro}</option>` : '') + itens.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+    }
+    opcoes(F.grupo, ORD_G.map((g) => [g, nomeGKpi(g)]), 'Todos os grupos');
+    opcoes(F.horas, [...new Set(cargos.map((c) => c.h))].sort((a, b) => a - b).map((h) => [h, h + 'h semanais']), 'Todas as cargas');
+    opcoes(F.ano, [...new Set(todas.map((l) => l.a))].sort((a, b) => b - a).map((a) => [a, a]));
+    let h = '', letra = '';
+    classes.forEach((c, i) => {
+      if (c[0] !== letra) { if (letra) h += '</optgroup>'; letra = c[0]; h += `<optgroup label="Classe ${letra}">`; }
+      h += `<option value="${i}">${c}${c === 'A' ? ' (inicial)' : ''}</option>`;
+    });
+    F.classe.innerHTML = h + '</optgroup>';
+    F.classe.value = '0';
+
+    /* ---------- tabela principal ---------- */
+    let ord = { c: 'nome', d: 1 };
+    let visiveis = [];
+
+    function realce(texto, termo) {
+      const t = esc(texto);
+      if (!termo) return t;
+      return t.replace(new RegExp('(' + esc(termo).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '<mark>$1</mark>');
+    }
+
+    function renderizar() {
+      const ci = Number(F.classe.value), ano = F.ano.value;
+      const termo = F.busca.value.trim();
+      const q = termo.toLowerCase();
+      visiveis = cargos
+        .filter((c) => (!q || c.nome.toLowerCase().includes(q)) && (!F.grupo.value || c.g === F.grupo.value) && (!F.horas.value || String(c.h) === F.horas.value))
+        .map((c) => ({ c, r: linhaDe(c) }));
+
+      const chave = (x) => ({ nome: x.c.nome, g: ORD_G.indexOf(x.c.g), h: x.c.h, sal: x.r ? val(x.r, ci) : null }[ord.c]);
+      visiveis.sort((a, b) => {
+        const va = chave(a), vb = chave(b);
+        if (va === null || vb === null) return va === vb ? 0 : va === null ? 1 : -1;
+        const r = typeof va === 'string' ? va.localeCompare(vb, 'pt') : va - vb;
+        return (r || a.c.nome.localeCompare(b.c.nome, 'pt')) * ord.d;
+      });
+
+      document.querySelectorAll('table.res th').forEach((th) => {
+        th.removeAttribute('aria-sort');
+        const i = th.querySelector('i');
+        if (i) i.textContent = '⇅';
+      });
+      const thAtivo = document.querySelector(`th[data-c="${ord.c}"]`);
+      if (thAtivo) {
+        thAtivo.setAttribute('aria-sort', ord.d > 0 ? 'ascending' : 'descending');
+        thAtivo.querySelector('i').textContent = ord.d > 0 ? '▲' : '▼';
+      }
+      $('th-sal').firstChild.textContent = 'Salário (' + classes[ci] + ')';
+
+      $('stats').innerHTML = `<div class="kpi-card destaque"><span>Cargos Exibidos</span><strong>${visiveis.length}</strong></div>` +
+        ORD_G.map((g) => `<div class="kpi-card"><span>${nomeGKpi(g)}</span><strong>${visiveis.filter((x) => x.c.g === g).length}</strong></div>`).join('');
+
+      $('badgeContagem').textContent = `${visiveis.length} ${visiveis.length === 1 ? 'registro' : 'registros'}`;
+      $('resumo').innerHTML = `Exibindo valores de <b>${ano}</b> · Classe/referência <b>${classes[ci]}</b> (clique no cargo para ver a matriz completa).`;
+
+      const sem = visiveis.filter((x) => !x.c.tab).length;
+      $('semtab').hidden = !sem;
+      $('semtab').textContent = `⚠ ${sem} ${sem === 1 ? 'cargo está' : 'cargos estão'} sem tabela salarial vinculada nos dados (o ID do cargo não existe em data.js).`;
+      $('vazio').hidden = visiveis.length > 0;
+
+      $('corpo').innerHTML = visiveis.map(({ c, r }, k) => {
+        let sal;
+        if (!c.tab) sal = '<span class="mut" title="Não há tabela salarial com este grupo, carga horária e id nos dados.">sem tabela</span>';
+        else if (!r) sal = `<span class="mut" title="Esta tabela não tem dados para este ano.">–</span>`;
+        else sal = brl.format(val(r, ci)) + (sus(r, ci) ? AVISO : '');
+        return `<tr ${c.tab ? `data-k="${k}" tabindex="0"` : ''}>
+          <td><span class="cargo-nome">${realce(c.nome, termo)}</span><small class="so-pq"><br>${c.h}h semanais</small></td>
+          <td><span class="badge g-${c.g}">${nomeG(c.g)}</span></td>
+          <td class="esconde-pq center"><span class="calc-val">${c.h}h semanais</span></td>
+          <td class="sal">${sal}</td></tr>`;
+      }).join('');
+    }
+
+    /* ---------- detalhe do cargo ---------- */
+    let det = null;
+
+    function abrir(c) {
+      const r = linhaDe(c);
+      if (!r) return;
+      det = { c, e: r.e };
+      desenhar();
+      if (!$('det').open) $('det').showModal();
+    }
+
+    function desenhar() {
+      const { c } = det, ci = Number(F.classe.value), ano = Number(F.ano.value);
+      const rs = c.tab.filter((x) => x.a === ano).sort((a, b) => ORD_E.indexOf(a.e) - ORD_E.indexOf(b.e));
+      const l = rs.find((x) => x.e === det.e) || rs[0];
+
+      $('det-titulo').textContent = c.nome;
+      const regra = l.b ? `Base da tabela: ${brl.format(l.b)}` : `${pct.format(l.p)} sobre a base (${l.bb ? brl.format(l.bb) : '–'})`;
+      $('det-sub').textContent = `${nomeG(c.g)} · ${c.h}h semanais · Exercício ${ano} · ${tit(l.e)} (Nível ${l.n}) · ${regra}`;
+
+      $('esc-titulo').textContent = `Variação por escolaridade (classe ${nomeC(l, ci)})`;
+      $('mini').innerHTML = '<thead><tr><th>Escolaridade</th><th>Nível</th><th>Adicional</th><th>Salário</th></tr></thead><tbody>' + rs.map((x) =>
+        `<tr class="esc${x === l ? ' atual' : ''}" tabindex="0" data-e="${esc(x.e)}"><td>${tit(x.e)}</td><td>${esc(x.n)}</td><td>${x.p ? pct.format(x.p) : 'base'}</td><td>${brl.format(val(x, ci))}${sus(x, ci) ? AVISO : ''}</td></tr>`).join('') + '</tbody>';
+      $('mat-titulo').textContent = l.g === 'EDU' ? `Salário por classe (${tit(l.e)})` : `Matriz salarial por classe e referência (${tit(l.e)})`;
+
+      let m;
+      if (l.g === 'EDU') {
+        m = '<thead><tr>' + [...LET].map((L) => `<th>Classe ${L}</th>`).join('') + '</tr></thead><tbody><tr>' + l.v.map((v, i) =>
+          `<td class="cel${i === idx(l, ci) ? ' sel' : ''}" tabindex="0" data-c="${i ? 1 + (i - 1) * 11 : 0}" title="Classe ${LET[i]}">${brl.format(v)}${l.x.includes(i) ? AVISO : ''}</td>`).join('') + '</tr></tbody>';
+      } else {
+        const cel = (i) => `<td class="cel${i === ci ? ' sel' : ''}" tabindex="0" data-c="${i}" title="${classes[i]}">${brl.format(l.v[i])}${l.x.includes(i) ? AVISO : ''}</td>`;
+        m = '<thead><tr><th>Classe</th>' + Array.from({ length: 11 }, (_, n) => `<th>Ref. ${n}</th>`).join('') + '</tr></thead><tbody>';
+        m += `<tr><th>A</th>${cel(0).replace('<td ', '<td colspan="11" style="text-align:left" ')}</tr>`;
+        'BCDEFGH'.split('').forEach((L, li) => {
+          m += `<tr><th>${L}</th>`;
+          for (let n = 0; n < 11; n++) m += cel(1 + li * 11 + n);
+          m += '</tr>';
+        });
+        m += '</tbody>';
+      }
+      $('matriz').innerHTML = m;
+
+      $('det-alerta').innerHTML = l.x.length
+        ? `<p class="alerta-box" style="margin-top:12px;">⚠ Na planilha original, o valor de ${l.x.map((i) => (l.g === 'EDU' ? LET[i] : classes[i])).join(', ')} está acima do valor seguinte, fora da sequência crescente. Confira com a fonte oficial.</p>` : '';
+
+      $('evo-titulo').textContent = `Evolução histórica — Classe ${nomeC(l, ci)} (${tit(l.e)})`;
+      const serie = c.tab.filter((x) => x.e === l.e).sort((a, b) => a.a - b.a);
+      $('irmaos').innerHTML = cargos.filter((x) => x.tab === c.tab).map((x) => `<span class="irmao-tag">${esc(x.nome)}</span>`).join('');
+      $('evo').innerHTML = '<thead><tr><th>Ano</th><th>Salário</th><th>Reajuste</th></tr></thead><tbody>' + serie.map((x, k) => {
+        const v = val(x, ci), ant = k ? val(serie[k - 1], ci) : null;
+        return `<tr class="${x.a === ano ? 'atual' : ''}"><td>${x.a}</td><td>${brl.format(v)}${sus(x, ci) ? AVISO : ''}</td><td>${ant ? pct.format(v / ant - 1) : '–'}</td></tr>`;
+      }).join('') + '</tbody>';
+    }
+
+    /* ---------- eventos ---------- */
+    const atualizar = () => { renderizar(); if ($('det').open) { det.c.tab.some((x) => x.a === Number(F.ano.value)) ? desenhar() : $('det').close(); } };
+    ['grupo', 'horas', 'ano', 'classe'].forEach((f) => F[f].addEventListener('change', atualizar));
+    F.busca.addEventListener('input', renderizar);
+
+    const resetarFiltros = () => {
+      F.busca.value = ''; F.grupo.value = ''; F.horas.value = ''; F.classe.value = '0';
+      F.ano.value = F.ano.options[0].value; ord = { c: 'nome', d: 1 };
+      atualizar();
+    };
+    $('limpar').addEventListener('click', resetarFiltros);
+    $('limparTopo').addEventListener('click', resetarFiltros);
+
+    document.querySelector('table.res thead').addEventListener('click', (ev) => {
+      const th = ev.target.closest('th[data-c]');
+      if (!th) return;
+      ord = ord.c === th.dataset.c ? { c: ord.c, d: -ord.d } : { c: th.dataset.c, d: 1 };
+      renderizar();
+    });
+
+    const tecla = (fn) => (ev) => { if (ev.type === 'click' || ev.key === 'Enter' || ev.key === ' ') { if (ev.type !== 'click') ev.preventDefault(); fn(ev); } };
+    const linhaClique = tecla((ev) => { const tr = ev.target.closest('tr[data-k]'); if (tr) abrir(visiveis[Number(tr.dataset.k)].c); });
+    $('corpo').addEventListener('click', linhaClique);
+    $('corpo').addEventListener('keydown', linhaClique);
+
+    const detClique = tecla((ev) => {
+      const td = ev.target.closest('td[data-c]'), tr = ev.target.closest('tr[data-e]');
+      if (td) { F.classe.value = td.dataset.c; renderizar(); desenhar(); document.querySelector(`#matriz td[data-c="${td.dataset.c}"]`)?.focus(); }
+      else if (tr) { det.e = tr.dataset.e; desenhar(); }
+    });
+    $('det').addEventListener('click', (ev) => { if (ev.target === $('det')) $('det').close(); else detClique(ev); });
+    $('det').addEventListener('keydown', detClique);
+    $('fechar').addEventListener('click', () => $('det').close());
+
+    renderizar();
+  })();
+  </script>
+</body>
+</html>
